@@ -1,3 +1,5 @@
+# starting Internship Week 2
+
 from flask import Flask, jsonify, request, json, render_template
 import os
 from flask_cors import CORS
