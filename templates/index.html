@@ -1,0 +1,14 @@
+<head>
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    {% include 'header.html' %}
+    {% include 'dashboard.html' %}
+    {% include 'filter.html' %}
+    {% include 'view_add.html' %}
+    {% include 'expense_table.html' %}
+    {% include 'add_expense.html' %}
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
