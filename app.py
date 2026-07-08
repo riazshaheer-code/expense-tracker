@@ -1,42 +1,18 @@
 # starting Internship Week 2
 # Testing git diff
 
-from flask import Flask, jsonify, request, json, render_template
+from flask import Flask, jsonify, request, render_template
 import os
 from flask_cors import CORS
 
-# helper functions
+from helpers.json_storage import (
+    load_expenses,
+    save_expenses,
+    load_budget,
+    save_budget
+)
 
-def validate_amount(val):
-    amount = val
-    if amount <= 0:
-        return False
-    return True
-
-# def validate_category(category):
-#    allowed_categories = ["Food", "Transport", "Shopping", "Bills", "Entertainment", "Health", "Travel", "Housing", "Groceries", "Salary", "Investment", "Utilities", "subscriptions", "Other"]
-#    if category not in allowed_categories:
-#        return False
-#    return True
-
-def load_expenses():
-    with open("expenses.json", "r", encoding="utf-8") as file:
-        content = json.load(file)
-
-    return content  # content is a Python list
-
-def save_expenses(expenses):
-    with open("expenses.json", "w", encoding="utf-8") as file:
-        json.dump(expenses, file, indent=4)       # This line writes the entire 'expenses' list in the file as JSON 
-
-def load_budget():
-    with open("monthlyBudget.json", "r", encoding="utf-8") as file:
-        return json.load(file)
-
-def save_budget(budget):
-    with open("monthlyBudget.json", "w", encoding="utf-8") as file:
-        json.dump(budget, file, indent=4)
-
+from helpers.expense_validator import validate_amount
 
 app = Flask(__name__)
 CORS(app)
