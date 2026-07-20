@@ -1,97 +1,58 @@
 from flask import jsonify, request
 
-from helpers.json_storage import load_expenses, save_expenses
+from helpers.json_storage import load_expenses, update_expense_db
 from helpers.expense_validator import validate_amount
-
+from services.expense_service import get_all_expenses, add_new_expense, update_existing_expense, delete_existing_expense
 
 def register_expense_routes(app):
 
     @app.route('/expenses', methods=["GET"])
     def show_all():
-        content = load_expenses()
+        content = get_all_expenses()
         return jsonify(content)
 
+    # I DONT THINK I NEED TO CHANGE THIS FUNCTION, THIS WILL SHOW ALL THE DATABASE ROws
 
     @app.route('/expenses', methods=["POST"])
     def add_expense():
         expense = request.get_json()
 
-        if (
-            expense["title"] == "" or
-            expense["amount"] == "" or
-            expense["category"] == "" or
-            expense["date"] == "" or
-            expense["description"] == ""
-        ):
-            return jsonify({
-                "Error": "Please fill out all the fields!"
-            })
+        #content = load_expenses()
 
-        if not validate_amount(expense["amount"]):
-            return jsonify({
-                "Error": "Failed to add a new expense because the AMOUNT was INVALID!"
-            })
+        #if len(content) == 0:
+        #    new_id = 1
+        #else:
+        #    new_id = content[-1]["expenseID"] + 1
 
-        content = load_expenses()
+        #expense["expenseID"] = new_id
+        #content.append(expense)
+        #save_expenses(content)
 
-        if len(content) == 0:
-            new_id = 1
-        else:
-            new_id = content[-1]["expenseID"] + 1
+        result = add_new_expense(expense)
+        
+        if not result["success"]:
+            return jsonify(result), 400
 
-        expense["expenseID"] = new_id
-        content.append(expense)
-        save_expenses(content)
-
-        return jsonify({
-            "Message": "Expense successfully added!"
-        })
-
+        return jsonify(result), 201
 
     @app.route('/expenses/<int:expenseID>', methods=["PATCH"])
     def edit_expense(expenseID):
         data = request.get_json()
-        content = load_expenses()
+        # content = get_all_expenses()
 
-        for expense in content:
-            if expenseID == expense["expenseID"]:
-                if "title" in data:
-                    expense["title"] = data["title"]
+        result = update_existing_expense(expenseID, data)
 
-                if "amount" in data:
-                    if not validate_amount(data["amount"]):
-                        return jsonify({
-                            "Error": "Invalid amount!"
-                        })
-                    expense["amount"] = data["amount"]
+        if not result["success"]:
+            status_code = 404 if result["message"] == "Expense not found!" else 400
+            return jsonify(result), status_code
 
-                expense["category"] = data["category"]
-                expense["date"] = data["date"]
-                expense["description"] = data["description"]
-
-                save_expenses(content)
-
-                return jsonify({
-                    "Message": f"Expense: {expenseID} successfully updated!"
-                })
-
-        return jsonify({
-            "Error": "Expense not found!"
-        }), 404
-
+        return jsonify(result), 200
 
     @app.route('/expenses/<int:expenseID>', methods=["DELETE"])
     def delete_expense(expenseID):
-        content = load_expenses()
+        result = delete_existing_expense(expenseID)
 
-        for expense in content:
-            if expenseID == expense["expenseID"]:
-                content.remove(expense)
-                save_expenses(content)
-                return jsonify({
-                    "Message": "Expense removed successfully!"
-                })
+        if not result["success"]:
+            return jsonify(result), 404
 
-        return jsonify({
-            "Error": "Expense not found!"
-        }), 404
+        return jsonify(result), 200

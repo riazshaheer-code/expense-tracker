@@ -5,27 +5,30 @@ const saveButton = document.getElementById("save-btn");
 
 
 function resetExpenseForm() {
-    document.getElementById("title").value = "";
-    document.getElementById("amount").value = "";
-    document.getElementById("category").value = "None";
-    document.getElementById("date").value = "";
-    document.getElementById("description").value = "";
+    document.getElementById("title").value = ""
+    document.getElementById("amount").value = ""
+    document.getElementById("category").value = "None"
+    document.getElementById("date").value = ""
+    document.getElementById("description").value = ""
+    document.getElementById("worth").value = ""
 }
 
 
 function getExpenseFormData() {
-    const title = document.getElementById("title").value;
-    const amount = document.getElementById("amount").value;
-    const category = document.getElementById("category").value;
-    const date = document.getElementById("date").value;
-    const description = document.getElementById("description").value;
+    const title = document.getElementById("title").value
+    const amount = document.getElementById("amount").value
+    const category = document.getElementById("category").value
+    const date = document.getElementById("date").value
+    const description = document.getElementById("description").value
+    const worthit = document.getElementById("worth").value
 
     return {
         title: title,
         amount: amount,
         category: category,
         date: date,
-        description: description
+        description: description,
+        worthit: worthit
     };
 }
 
@@ -36,6 +39,7 @@ function fillExpenseForm(expense) {
     document.getElementById("category").value = expense.category;
     document.getElementById("date").value = expense.date;
     document.getElementById("description").value = expense.description;
+    document.getElementById("worth").value = expense.worthit || ""
 }
 
 
@@ -57,8 +61,10 @@ function isExpenseFormValid(expenseData) {
         expenseData.title == "" ||
         expenseData.amount == "" ||
         expenseData.category == "" ||
+        expenseData.category == "None" ||
         expenseData.date == "" ||
-        expenseData.description == ""
+        expenseData.description == "" ||
+        expenseData.worthit == ""
     ) {
         return false;
     }
@@ -80,7 +86,8 @@ async function handleSaveExpense() {
         amount: Number(expenseData.amount),
         category: expenseData.category,
         date: expenseData.date,
-        description: expenseData.description
+        description: expenseData.description,
+        worthit: expenseData.worthit
     };
 
     if (editingExpenseID === null) {
@@ -120,6 +127,10 @@ function createExpenseRow(expense) {
     const descriptionCell = document.createElement("td");
     descriptionCell.textContent = expense.description;
     row.appendChild(descriptionCell);
+
+    const worthCell = document.createElement("td")
+    worthCell.textContent = expense.worthit || "Not decided yet"
+    row.appendChild(worthCell)
 
     const actionsCell = document.createElement("td");
 
